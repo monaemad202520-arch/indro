@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Store Game</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:sans-serif;
+}
+
+/* 🚨 بدون أي خلفية نهائي */
+body{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+  background:transparent;
+}
+
+/* PHONE */
+.phone{
+  width:270px;
+  height:550px;
+  border-radius:32px;
+  overflow:hidden;
+  border:6px solid #111;
+  background:#fff;
+  position:relative;
+  box-shadow:0 20px 50px rgba(0,0,0,.15);
+}
+
+/* HOME */
+.home{
+  width:100%;
+  height:100%;
+  padding:15px;
+  background:linear-gradient(180deg,#6f79e3,#8b5cf6);
+  color:white;
+}
+
+.title{
+  text-align:center;
+  margin-top:10px;
+  font-weight:bold;
+}
+
+/* STORES */
+.stores{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:12px;
+  margin-top:25px;
+}
+
+.store-card{
+  background:rgba(255,255,255,.18);
+  border-radius:16px;
+  padding:10px;
+  text-align:center;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.store-card:hover{
+  transform:scale(1.05);
+}
+
+.store-card img{
+  width:55px;
+  height:55px;
+  object-fit:contain;
+}
+
+/* STORE SCREEN */
+.store-screen{
+  position:absolute;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  background:#f9fafb;
+  display:none;
+  flex-direction:column;
+}
+
+/* TOP BAR */
+.top{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:10px;
+  background:white;
+  border-bottom:1px solid #eee;
+}
+
+.search{
+  flex:1;
+  padding:8px;
+  border-radius:12px;
+  border:1px solid #ddd;
+  outline:none;
+}
+
+/* APPS GRID */
+.apps{
+  flex:1;
+  overflow:auto;
+  padding:10px;
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:10px;
+}
+
+/* APP CARD */
+.app{
+  background:white;
+  border-radius:18px;
+  padding:10px;
+  text-align:center;
+  box-shadow:0 3px 10px rgba(0,0,0,.08);
+}
+
+.app img{
+  width:55px;
+  height:55px;
+}
+
+.app button{
+  margin-top:8px;
+  width:100%;
+  padding:6px;
+  border:none;
+  border-radius:10px;
+  background:#22c55e;
+  color:white;
+  cursor:pointer;
+}
+
+/* PROGRESS */
+.progress{
+  width:100%;
+  height:5px;
+  background:#eee;
+  border-radius:10px;
+  margin-top:5px;
+}
+
+.bar{
+  height:100%;
+  width:0%;
+  background:#22c55e;
+}
+</style>
+</head>
+
+<body>
+
+<div class="phone">
+
+<!-- HOME -->
+<div class="home">
+
+  <div class="title">🛒 اختر المتجر</div>
+
+  <div class="stores">
+
+    <div class="store-card" onclick="openStore()">
+      <img src="https://app.traidsoft.net/wp-content/uploads/2024/08/Google-Play-APK-Logo.webp">
+      <div>Play Store</div>
+    </div>
+
+    <div class="store-card" onclick="openStore()">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/a/a9/Amazon_logo.svg">
+      <div>Amazon</div>
+    </div>
+
+    <div class="store-card" onclick="openStore()">
+      <img src="https://cdn-icons-png.flaticon.com/512/686/686589.png">
+      <div>Game Store</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- STORE -->
+<div class="store-screen" id="store">
+
+  <div class="top">
+    <button onclick="back()">⬅</button>
+    <input class="search" id="search" placeholder="ابحث عن أي تطبيق..." onkeyup="renderApps()">
+  </div>
+
+  <div class="apps" id="apps"></div>
+
+</div>
+
+</div>
+
+<script>
+
+/* 📦 التطبيقات */
+const allApps = [
+  {name:"whatsapp", label:"WhatsApp", img:"https://cdn-icons-png.flaticon.com/512/733/733585.png"},
+  {name:"facebook", label:"Facebook", img:"https://cdn-icons-png.flaticon.com/512/733/733547.png"},
+  {name:"tiktok", label:"TikTok", img:"https://cdn-icons-png.flaticon.com/512/3046/3046121.png"},
+  {name:"imo", label:"IMO", img:"https://cdn-icons-png.flaticon.com/512/2111/2111646.png"},
+  {name:"instagram", label:"Instagram", img:"https://cdn-icons-png.flaticon.com/512/2111/2111463.png"},
+  {name:"youtube", label:"YouTube", img:"https://cdn-icons-png.flaticon.com/512/1384/1384060.png"},
+  {name:"telegram", label:"Telegram", img:"https://cdn-icons-png.flaticon.com/512/2111/2111646.png"},
+  {name:"snapchat", label:"Snapchat", img:"https://cdn-icons-png.flaticon.com/512/733/733622.png"}
+];
+
+function openStore(){
+  document.getElementById("store").style.display="flex";
+  renderApps();
+}
+
+function back(){
+  document.getElementById("store").style.display="none";
+}
+
+/* 🔎 بحث شامل */
+function renderApps(){
+
+  let input = document.getElementById("search").value.toLowerCase();
+  let container = document.getElementById("apps");
+
+  container.innerHTML = "";
+
+  let filtered = allApps.filter(app =>
+    app.name.includes(input) || app.label.toLowerCase().includes(input)
+  );
+
+  filtered.forEach(app=>{
+    container.innerHTML += `
+      <div class="app">
+        <img src="${app.img}">
+        <div>${app.label}</div>
+        <button onclick="download(this)">Install</button>
+      </div>
+    `;
+  });
+}
+
+/* ⬇️ تحميل */
+function download(btn){
+
+  let app=btn.parentElement;
+  btn.innerHTML="0%";
+
+  let bar=document.createElement("div");
+  bar.className="progress";
+
+  let inner=document.createElement("div");
+  inner.className="bar";
+
+  bar.appendChild(inner);
+  app.appendChild(bar);
+
+  let w=0;
+
+  let t=setInterval(()=>{
+    w++;
+    inner.style.width=w+"%";
+    btn.innerHTML=w+"%";
+
+    if(w>=100){
+      clearInterval(t);
+      btn.innerHTML="Installed ✅";
+      btn.style.background="#555";
+    }
+  },20);
+}
+
+</script>
+
+</body>
+</html>
